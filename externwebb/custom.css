@@ -981,3 +981,12 @@ a[href^="mailto:"] {
 .el-meta a {
     text-decoration: underline;
 }
+
+/* === TILLGÄNGLIGHET: HOPPA-LÄNKENS MÅL ===
+   <main id="tm-main"> har tabindex="-1" (barntemats index.php), så att hoppa-länken flyttar fokus
+   till innehållet i alla webbläsare och skärmläsare (WCAG 2.4.1). main är inget reglage och ska
+   inte få temats fokusram runt hela innehållet. Ärende WEB-26110272. */
+#tm-main:focus,
+#tm-main:focus-visible {
+    outline: none;
+}
