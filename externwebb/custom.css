@@ -958,3 +958,26 @@ a[href^="mailto:"] {
 .tema-sida .tema-hopp .uk-grid > :nth-child(4) .uk-button { color: #fff; }
 .tema-sida .tema-hopp .uk-grid > :nth-child(4) .uk-button [uk-icon] { color: #fff; }
 .tema-sida .tema-hopp .uk-grid > * .uk-button:hover { background: var(--tema-ljus); text-decoration-thickness: 2px; }
+
+/* === TILLGÄNGLIGHET: FOKUS PÅ SÖKFÄLT, RADIOKNAPPAR OCH KRYSSRUTOR ===
+   theme.12.css tar bort konturen på just de här fälten (.uk-search-input:focus, .uk-radio:focus och
+   .uk-checkbox:focus har outline:0) och ändrar bara bakgrunden, 1,05:1 respektive 1,36:1 mot vitt.
+   Det syns inte (WCAG 2.4.7, 1.4.11). Fälten får webbplatsens fokusfärg som heldragen kontur.
+   Ärende WEB-26110281. */
+.uk-search-input:focus-visible,
+.uk-radio:focus-visible,
+.uk-checkbox:focus-visible {
+    outline: 2px solid #1F1F1F !important; /* !important: temats outline:0 på samma fält */
+    outline-offset: 2px;
+}
+/* På mörk yta (sidhuvudets mobilpanel, mörka sektioner) är konturen vit, som temats övriga fokus. */
+:is(.uk-light, .uk-offcanvas-bar, .uk-section-primary, .uk-section-secondary, .uk-tile-primary, .uk-tile-secondary, .uk-card-primary, .uk-card-secondary, .uk-overlay-primary) :is(.uk-search-input, .uk-radio, .uk-checkbox):focus-visible {
+    outline-color: #fff !important; /* !important: regeln ovan */
+}
+
+/* === TILLGÄNGLIGHET: LÄNKAR I METARADEN ===
+   Länkar i metaraden (kategori, etikett) har nästan samma färg som texten runt om och ingen
+   understrykning, så de skiljs bara från texten med färg (WCAG 1.4.1). Ärende WEB-26110221. */
+.el-meta a {
+    text-decoration: underline;
+}
