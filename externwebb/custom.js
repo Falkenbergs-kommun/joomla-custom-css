@@ -152,6 +152,7 @@
  * 9. Söksidan (WEB-26110277): träfflistan och filtren är inte längre live-regioner, så att bara antalet läses upp.
  * 10. Sökförslag (WEB-26110260): instruktionen nämner inte piltangenter, som saknas på en telefon.
  * 11. Sidfotens sociala ikoner (WEB-26110240): ikonens namn visas som verktygstips vid hovring och fokus.
+ * 12. Förloppsstaplar (WEB-26110254): stapeln på Pågående tester får namnet Fas och fasens namn som värde.
  */
 (function () {
     'use strict';
@@ -382,7 +383,25 @@
         });
     }
 
+    /* 12. Förloppsstaplar */
+    // Elementet hd-progress (tredjepartstillägg) skriver <progress> utan namn, och värdet 60/100 säger ingenting.
+    // Fasens namn står i stycket närmast före stapeln. Stapeln får namnet Fas och fasens namn som värde, med
+    // "fas N av 5" när namnet är en av de fem faserna som sidan beskriver. Avbruten och Implementerad läses som de står.
+    var FASER = ['utforskar', 'hittar lösningar', 'testar', 'utvärderar', 'implementerar'];
+    function namngeStaplar() {
+        alla('.hd-progess progress').forEach(function (stapel) {
+            if (stapel.hasAttribute('aria-label') || stapel.hasAttribute('aria-labelledby')) { return; }
+            var fore = stapel.previousElementSibling;
+            var fas = fore && fore.tagName !== 'STYLE' ? fore.textContent.trim() : '';
+            if (!fas) { return; }
+            var nr = FASER.indexOf(fas.toLowerCase()) + 1;
+            stapel.setAttribute('aria-label', 'Fas');
+            stapel.setAttribute('aria-valuetext', nr ? fas + ', fas ' + nr + ' av ' + FASER.length : fas);
+        });
+    }
+
     function start() {
+        namngeStaplar();
         tystaTrafflista();
         tipsPaIkoner();
         if (!bytForslagstext()) { window.addEventListener('load', bytForslagstext); }
