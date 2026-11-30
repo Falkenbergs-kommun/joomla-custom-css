@@ -69,6 +69,12 @@ background-color: #000 !important;
     text-decoration: underline;
 }
 
+/* Plusboxar vars rubrik är h2 (rubriknivån rättad, WEB-26110256) får samma indrag som temat ger h3
+   (theme.12.css: .uk-accordion-title h3). */
+.uk-accordion-title h2 {
+	padding-left: 15px;
+}
+
 /* Ny CTA-knapp */
 /* Uppdaterad till Lato-typsnitt 2025 */
 .cta2024>* {
