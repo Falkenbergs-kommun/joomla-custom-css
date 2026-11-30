@@ -140,7 +140,8 @@
  *
  * 1. Öppen meny (WEB-26110273): sidan bakom menypanelen görs oåtkomlig (inert) medan panelen är öppen.
  * 2. Menyns undermenyer (WEB-26110297): UIkit namnger varje undermeny efter en dold länk vars text är
- *    ett slumpat id. Länken får menypunktens namn. Menypanelens nav heter Huvudmeny (WEB-26110253).
+ *    ett slumpat id. Länken får menypunktens namn. Menypanelens nav heter Huvudmeny och brödsmulan
+ *    Länkstig (WEB-26110253).
  * 3. Listor med ikonlänk (WEB-26110276): pilen framför en listrad är en egen länk till samma adress
  *    som texten. Den tas ur tabbordningen och döljs för skärmläsare.
  * 4. Cookierutan (WEB-26110250): flyttas först i sidan så att den nås direkt med tabb, och får ett namn.
@@ -198,6 +199,8 @@
             });
             alla('nav[aria-label="navigation"]', panel).forEach(function (nav) { nav.setAttribute('aria-label', 'Huvudmeny'); });
         });
+        // Byggarens brödsmuleelement har namnet Breadcrumb hårdkodat i temat (ingen språknyckel), så det sätts här.
+        alla('nav[aria-label="Breadcrumb"]').forEach(function (nav) { nav.setAttribute('aria-label', 'Länkstig'); });
     }
 
     /* 3. Listor med ikonlänk */
