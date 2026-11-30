@@ -153,6 +153,7 @@
  * 10. Sökförslag (WEB-26110260): instruktionen nämner inte piltangenter, som saknas på en telefon.
  * 11. Sidfotens sociala ikoner (WEB-26110240): ikonens namn visas som verktygstips vid hovring och fokus.
  * 12. Förloppsstaplar (WEB-26110254): stapeln på Pågående tester får namnet Fas och fasens namn som värde.
+ * 13. Inbäddade filmer (WEB-26110263): tangentbordsgenvägarna i spelaren stängs inte av för nya filmer.
  */
 (function () {
     'use strict';
@@ -401,7 +402,24 @@
         });
     }
 
+    /* 13. Inbäddade filmer */
+    // Temat lägger disablekb=1 (YouTube) eller keyboard=0 (Vimeo) på filmens adress när redaktören inte har skrivit
+    // controls i länken. Då fungerar inte mellanslag, piltangenter med flera i spelaren. Befintliga filmer rättades
+    // i artiklarna 2026-11-30; det här tar hand om filmer som läggs in senare. Bakgrundsfilmer (uk-cover) lämnas.
+    function slappGenvagar() {
+        alla('iframe[src*="disablekb=1"], iframe[src*="keyboard=0"]').forEach(function (ram) {
+            if (ram.hasAttribute('uk-cover') || ram.classList.contains('uk-cover') || ram.getAttribute('aria-hidden') === 'true') { return; }
+            var adress;
+            try { adress = new URL(ram.src); } catch (e) { return; }
+            if (!/(^|\.)(youtube\.com|youtube-nocookie\.com|vimeo\.com)$/.test(adress.hostname) || adress.searchParams.get('background') === '1') { return; }
+            adress.searchParams.delete('disablekb');
+            adress.searchParams.delete('keyboard');
+            ram.src = adress.toString();
+        });
+    }
+
     function start() {
+        slappGenvagar();
         namngeStaplar();
         tystaTrafflista();
         tipsPaIkoner();
