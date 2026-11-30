@@ -1077,9 +1077,17 @@ html {
 html:has(.tm-consent) {
     scroll-padding-bottom: 320px;
 }
+/* Sidfotens sista länkar ligger längst ned på sidan, och då finns inget kvar att rulla. Sidan får samma
+   höjd i luft under sidfoten medan cookierutan visas, så att även de går att rulla fria från rutan. */
+body:has(> .tm-consent) {
+    padding-bottom: 320px;
+}
 @media (max-width: 639px) {
     html:has(.tm-consent) {
         scroll-padding-bottom: 470px;
+    }
+    body:has(> .tm-consent) {
+        padding-bottom: 470px;
     }
 }
 

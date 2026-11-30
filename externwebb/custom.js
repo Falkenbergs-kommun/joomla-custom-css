@@ -149,6 +149,9 @@
  * 6. Filter (WEB-26110277): antalet träffar skrivs i en statusrad som skärmläsare läser upp.
  * 7. Chatten (WEB-26110220): blocket Fråga Falkis blir ett eget landmärke.
  * 8. Länkgruppen Hitta snabbt (WEB-26110286, WEB-26110257): länkarna blir en lista i en namngiven navigation.
+ * 9. Söksidan (WEB-26110277): träfflistan och filtren är inte längre live-regioner, så att bara antalet läses upp.
+ * 10. Sökförslag (WEB-26110260): instruktionen nämner inte piltangenter, som saknas på en telefon.
+ * 11. Sidfotens sociala ikoner (WEB-26110240): ikonens namn visas som verktygstips vid hovring och fokus.
  */
 (function () {
     'use strict';
@@ -344,7 +347,45 @@
         }
     }
 
+    /* 9. Söksidan */
+    // Cludos skript sätter aria-live på hela träfflistan och på filtren. Då kan en skärmläsare läsa upp alla träffar
+    // efter varje sökning. Antalet träffar står redan i en egen statusrad (.search-result-count), och den räcker.
+    function tystaTrafflista() {
+        alla('#cludo-search-results .search-results, #cludo-search-results .search-filters').forEach(function (el) {
+            el.removeAttribute('aria-live');
+            new MutationObserver(function () {
+                if (el.hasAttribute('aria-live')) { el.removeAttribute('aria-live'); }
+            }).observe(el, { attributes: true, attributeFilter: ['aria-live'] });
+        });
+    }
+
+    /* 10. Sökförslag */
+    // Cludos svenska standardtext säger "Använd upp och ner pilar". Den byts i Cludos egen översättningstabell,
+    // som läses varje gång förslagen visas. Finns inte tabellen (annan version, annan webbplats) händer ingenting.
+    function bytForslagstext() {
+        try {
+            var sv = window.CludoSearch.translateProvider.translations.sv;
+            if (sv && typeof sv.template_autocomplete_hint === 'string') {
+                sv.template_autocomplete_hint = 'Sökförslag finns. Navigera upp eller ner för att gå igenom förslagen.';
+                return true;
+            }
+        } catch (e) { /* Cludo är inte laddat */ }
+        return false;
+    }
+
+    /* 11. Sidfotens sociala ikoner */
+    function tipsPaIkoner() {
+        alla('footer a.uk-icon-button[aria-label]').forEach(function (a) {
+            var namn = a.getAttribute('aria-label');
+            if (a.hasAttribute('uk-tooltip') || a.hasAttribute('title') || a.textContent.trim() || /[:;]/.test(namn)) { return; }
+            a.setAttribute('uk-tooltip', namn);
+        });
+    }
+
     function start() {
+        tystaTrafflista();
+        tipsPaIkoner();
+        if (!bytForslagstext()) { window.addEventListener('load', bytForslagstext); }
         namngeMeny();
         doljIkonlankar(document);
         flyttaCookieruta();
