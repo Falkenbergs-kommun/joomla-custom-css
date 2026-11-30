@@ -148,6 +148,7 @@
  * 5. Sökpanelen (WEB-26110219): Esc i sökfältet stänger panelen och lämnar tillbaka fokus till Sök-knappen.
  * 6. Filter (WEB-26110277): antalet träffar skrivs i en statusrad som skärmläsare läser upp.
  * 7. Chatten (WEB-26110220): blocket Fråga Falkis blir ett eget landmärke.
+ * 8. Länkgruppen Hitta snabbt (WEB-26110286, WEB-26110257): länkarna blir en lista i en namngiven navigation.
  */
 (function () {
     'use strict';
@@ -310,6 +311,30 @@
         });
     }
 
+    /* 8. Länkgruppen Hitta snabbt */
+    // Byggarens knappelement (klassen fbg-textknapp) skriver länkarna som lösa rutor. De får listans roller, så att
+    // skärmläsare säger att det är en lista och hur många länkar den har. Står en kort etikett (Hitta snabbt:)
+    // närmast före blir gruppen dessutom en navigation med etiketten som namn.
+    function markLankgrupper() {
+        alla('.fbg-textknapp').forEach(function (grupp, nr) {
+            var rad = grupp.querySelector(':scope > .uk-grid');
+            if (!rad || rad.hasAttribute('role')) { return; }
+            var punkter = alla(':scope > .el-item', rad);
+            if (punkter.length < 2 || punkter.length !== rad.children.length) { return; }
+            rad.setAttribute('role', 'list');
+            punkter.forEach(function (p) { p.setAttribute('role', 'listitem'); });
+            // Etiketten står i elementet närmast före, eller i kolumnen bredvid när gruppen är ensam i sin kolumn.
+            var etikett = grupp.previousElementSibling;
+            if (!etikett && grupp.parentElement && grupp.parentElement.children.length === 1) { etikett = grupp.parentElement.previousElementSibling; }
+            var text = etikett ? etikett.textContent.trim() : '';
+            if (etikett && text && text.length <= 40 && !etikett.querySelector('a, button, input') && !grupp.hasAttribute('aria-label')) {
+                if (!etikett.id) { etikett.id = 'fbg-lankgrupp-' + (nr + 1); }
+                grupp.setAttribute('role', 'navigation');
+                grupp.setAttribute('aria-labelledby', etikett.id);
+            }
+        });
+    }
+
     /* 7. Chatten */
     function markChatt() {
         var chatt = document.getElementById('assistant');
@@ -325,6 +350,7 @@
         flyttaCookieruta();
         kopplaFilterfalt();
         markChatt();
+        markLankgrupper();
         // Cookierutan skapas av temats skript efter sidladdningen.
         new MutationObserver(function (andringar) {
             for (var i = 0; i < andringar.length; i++) {
