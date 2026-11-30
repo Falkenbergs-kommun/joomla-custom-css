@@ -1110,6 +1110,11 @@ body .formRed {
 .uk-search-default .uk-search-input {
     border-color: #6B7A8F;
 }
+/* Temat gör sökfältens kant genomskinlig vid fokus. Den får samma mörkblå som övriga fält har vid fokus,
+   så att kanten inte försvinner just när fältet används (sökfältet i sidhuvudets panel har fokus direkt). */
+.uk-search-default .uk-search-input:focus {
+    border-color: #003A6B;
+}
 .form-control:where(input)::placeholder,
 .form-control:where(textarea)::placeholder,
 .uk-input::placeholder,
