@@ -52,6 +52,9 @@
     function lagTillKnapp(video) {
         if (video.dataset.fbgKnapp || !arBakgrundsvideo(video)) { return; }
         video.dataset.fbgKnapp = '1';
+        // Bakgrundsvideon är dekoration: den ska inte läsas upp som en namnlös video och inte kunna få fokus.
+        video.setAttribute('aria-hidden', 'true');
+        video.setAttribute('tabindex', '-1');
 
         var behallare = video.parentElement;
         if (window.getComputedStyle(behallare).position === 'static') {
