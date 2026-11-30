@@ -385,11 +385,12 @@
 
     /* 12. Förloppsstaplar */
     // Elementet hd-progress (tredjepartstillägg) skriver <progress> utan namn, och värdet 60/100 säger ingenting.
+    // Omslagets klass hette hd-progess (stavfel) till och med tilläggets uppdatering 2026-11-30, därefter hd-progress.
     // Fasens namn står i stycket närmast före stapeln. Stapeln får namnet Fas och fasens namn som värde, med
     // "fas N av 5" när namnet är en av de fem faserna som sidan beskriver. Avbruten och Implementerad läses som de står.
     var FASER = ['utforskar', 'hittar lösningar', 'testar', 'utvärderar', 'implementerar'];
     function namngeStaplar() {
-        alla('.hd-progess progress').forEach(function (stapel) {
+        alla('.hd-progess progress, .hd-progress progress').forEach(function (stapel) {
             if (stapel.hasAttribute('aria-label') || stapel.hasAttribute('aria-labelledby')) { return; }
             var fore = stapel.previousElementSibling;
             var fas = fore && fore.tagName !== 'STYLE' ? fore.textContent.trim() : '';
