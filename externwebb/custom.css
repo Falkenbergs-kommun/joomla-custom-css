@@ -69,9 +69,9 @@ background-color: #000 !important;
     text-decoration: underline;
 }
 
-/* Plusboxar vars rubrik är h2 (rubriknivån rättad, WEB-26110256) får samma indrag som temat ger h3
-   (theme.12.css: .uk-accordion-title h3). */
-.uk-accordion-title h2 {
+/* Plusboxrubriker får samma indrag oavsett rubriknivå. Temat ger det bara åt h3
+   (theme.12.css: .uk-accordion-title h3), så övriga nivåer stod tätare mot plustecknet (WEB-26110256). */
+.uk-accordion-title :is(h2, h4, h5, h6) {
 	padding-left: 15px;
 }
 
