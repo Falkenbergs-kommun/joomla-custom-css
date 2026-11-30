@@ -131,3 +131,203 @@
         start();
     }
 })();
+
+/* Tillgänglighet: små rättningar av färdig HTML som temat och modulerna skriver ut (kommun.falkenberg.se).
+ *
+ * Allt här rättar namn, roller och tangentbordsbeteende utan att ändra utseendet. Varje del gör ingenting
+ * om elementen den letar efter saknas, så filen är ofarlig på gymnasieskolans webbplats som delar den.
+ * Inga beroenden: UIkit används bara genom de händelser det självt skickar (show, hide, afterFilter).
+ *
+ * 1. Öppen meny (WEB-26110273): sidan bakom menypanelen görs oåtkomlig (inert) medan panelen är öppen.
+ * 2. Menyns undermenyer (WEB-26110297): UIkit namnger varje undermeny efter en dold länk vars text är
+ *    ett slumpat id. Länken får menypunktens namn. Menypanelens nav heter Huvudmeny (WEB-26110253).
+ * 3. Listor med ikonlänk (WEB-26110276): pilen framför en listrad är en egen länk till samma adress
+ *    som texten. Den tas ur tabbordningen och döljs för skärmläsare.
+ * 4. Cookierutan (WEB-26110250): flyttas först i sidan så att den nås direkt med tabb, och får ett namn.
+ * 5. Sökpanelen (WEB-26110219): Esc i sökfältet stänger panelen och lämnar tillbaka fokus till Sök-knappen.
+ * 6. Filter (WEB-26110277): antalet träffar skrivs i en statusrad som skärmläsare läser upp.
+ * 7. Chatten (WEB-26110220): blocket Fråga Falkis blir ett eget landmärke.
+ */
+(function () {
+    'use strict';
+
+    function alla(sel, rot) { return Array.prototype.slice.call((rot || document).querySelectorAll(sel)); }
+
+    /* 1. Öppen meny */
+    var MENYER = ['tm-dialog', 'tm-dialog-mobile'];
+    var avstangda = [];
+
+    function stangAvBakgrund(panel) {
+        slappBakgrund();
+        for (var nod = panel; nod && nod !== document.body; nod = nod.parentElement) {
+            Array.prototype.forEach.call(nod.parentElement.children, function (syskon) {
+                if (syskon === nod || syskon.inert || /^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(syskon.tagName)) { return; }
+                syskon.inert = true;
+                avstangda.push(syskon);
+            });
+        }
+        var ruta = panel.querySelector('.uk-offcanvas-bar');
+        if (ruta) { ruta.setAttribute('aria-modal', 'true'); }
+    }
+
+    function slappBakgrund() {
+        avstangda.forEach(function (el) { el.inert = false; });
+        avstangda = [];
+    }
+
+    document.addEventListener('show', function (e) {
+        if (e.target && MENYER.indexOf(e.target.id) !== -1) { stangAvBakgrund(e.target); }
+    });
+    // hide kommer innan UIkit lämnar tillbaka fokus till menyknappen, som annars vore oåtkomlig.
+    ['hide', 'hidden'].forEach(function (namn) {
+        document.addEventListener(namn, function (e) {
+            if (e.target && MENYER.indexOf(e.target.id) !== -1) { slappBakgrund(); }
+        });
+    });
+
+    /* 2. Menyns namn */
+    function namngeMeny() {
+        MENYER.forEach(function (id) {
+            var panel = document.getElementById(id);
+            if (!panel) { return; }
+            alla('button[id^="btn_"][title]', panel).forEach(function (knapp) {
+                var lank = document.getElementById(knapp.id.slice(4));
+                if (lank && panel.contains(lank) && !lank.hasAttribute('aria-label')) {
+                    lank.setAttribute('aria-label', knapp.getAttribute('title'));
+                }
+            });
+            alla('nav[aria-label="navigation"]', panel).forEach(function (nav) { nav.setAttribute('aria-label', 'Huvudmeny'); });
+        });
+    }
+
+    /* 3. Listor med ikonlänk */
+    function doljIkonlankar(rot) {
+        alla('li.el-item a', rot).forEach(function (lank) {
+            if (lank.classList.contains('el-link') || lank.textContent.trim() || !lank.querySelector('.el-image[uk-icon]')) { return; }
+            var rad = lank.closest('li.el-item');
+            var text = rad && rad.querySelector('a.el-link');
+            if (text && text.href === lank.href && text.textContent.trim()) {
+                lank.setAttribute('tabindex', '-1');
+                lank.setAttribute('aria-hidden', 'true');
+            }
+        });
+    }
+
+    /* 4. Cookierutan */
+    function flyttaCookieruta() {
+        var ruta = document.querySelector('.tm-consent');
+        if (!ruta || ruta.dataset.fbgFlyttad) { return; }
+        ruta.dataset.fbgFlyttad = '1';
+        ruta.setAttribute('role', 'region');
+        ruta.setAttribute('aria-label', 'Cookies');
+        if (document.body.firstElementChild !== ruta) { document.body.insertBefore(ruta, document.body.firstChild); }
+    }
+
+    /* 5. Sökpanelen */
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !e.target || !e.target.matches || !e.target.matches('input[type="search"]')) { return; }
+        var forslag = document.getElementById('search_autocomplete');
+        if (forslag && forslag.offsetHeight > 0) { return; } // Esc stänger först förslagslistan
+        var knapp = null;
+        var drop = e.target.closest('.tm-header .uk-drop');
+        var mobil = e.target.closest('#mobile_search');
+        if (drop && drop.id) {
+            // UIkit flyttar panelen till sidhuvudets rot; knappen pekar ut den med aria-controls.
+            knapp = document.querySelector('.tm-header a[aria-controls="' + drop.id + '"][aria-expanded="true"]');
+        } else if (mobil && !mobil.hidden) {
+            knapp = document.querySelector('.tm-header-mobile [uk-toggle*="mobile_search"]');
+        }
+        if (knapp) {
+            e.preventDefault();
+            knapp.click();
+            knapp.focus();
+        }
+    }, true); // i infångningsfasen: sökförslagens skript stoppar annars tangenten
+
+    /* 6. Filter */
+    function statusrad(efter) {
+        var rad = efter.parentNode.querySelector(':scope > .fbg-filterstatus');
+        if (!rad) {
+            rad = document.createElement('p');
+            rad.className = 'fbg-filterstatus uk-hidden-visually';
+            rad.setAttribute('role', 'status');
+            efter.parentNode.insertBefore(rad, efter.nextSibling);
+        }
+        return rad;
+    }
+
+    function synliga(kort) {
+        return kort.filter(function (k) { return k.offsetParent !== null; }).length;
+    }
+
+    // UIkits filter (flikar ovanför ett rutnät), t.ex. Byggprojekt.
+    document.addEventListener('afterFilter', function (e) {
+        var filter = e.target;
+        if (!filter || !filter.matches || !filter.matches('[uk-filter]')) { return; }
+        var lista = filter.querySelector('.js-filter');
+        var flikar = filter.querySelector('[uk-filter-control]');
+        if (!lista || !flikar) { return; }
+        alla('[uk-filter-control] > a', filter).forEach(function (a) {
+            if (a.parentElement.classList.contains('uk-active')) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+        });
+        var kort = Array.prototype.slice.call(lista.children);
+        statusrad(flikar.parentElement).textContent = 'Visar ' + synliga(kort) + ' av ' + kort.length + '.';
+    });
+
+    // Sökfältet som filtrerar korten på samma sida (#filter-input, sidans eget skript döljer korten).
+    function kopplaFilterfalt() {
+        var falt = document.getElementById('filter-input');
+        if (!falt || falt.dataset.fbgStatus) { return; }
+        falt.dataset.fbgStatus = '1';
+        var form = falt.closest('form') || falt;
+        // Korten ligger i byggelementet närmast efter det som fältet står i (id av formen page#3 eller template-…#1).
+        var lista = null;
+        for (var nod = falt.closest('[id*="#"]'); nod && !lista; ) {
+            nod = nod.nextElementSibling;
+            if (nod && nod.querySelector('.el-item')) { lista = nod; }
+        }
+        // Annars filtrerar sidans skript korten i ett UIkit-filter (Lediga tomter); då delas statusraden med flikarna.
+        var ukLista = lista ? null : document.querySelector('[uk-filter] .js-filter');
+        if (!lista && !ukLista) { return; }
+        var tid = null;
+        falt.addEventListener('input', function () {
+            clearTimeout(tid);
+            tid = setTimeout(function () { // efter sidans eget skript, och inte för varje tangent
+                var kort = lista ? alla('.el-item', lista) : Array.prototype.slice.call(ukLista.children);
+                if (!kort.length) { return; }
+                var n = synliga(kort);
+                var rad = (ukLista && ukLista.closest('[uk-filter]').querySelector('.fbg-filterstatus')) || statusrad(form);
+                rad.textContent = falt.value.trim() ? n + (n === 1 ? ' träff' : ' träffar') + ' av ' + kort.length + '.' : 'Visar alla ' + kort.length + '.';
+            }, 400);
+        });
+    }
+
+    /* 7. Chatten */
+    function markChatt() {
+        var chatt = document.getElementById('assistant');
+        if (chatt && chatt.querySelector('#chat-container') && !chatt.hasAttribute('role')) {
+            chatt.setAttribute('role', 'complementary');
+            chatt.setAttribute('aria-label', 'Fråga Falkis');
+        }
+    }
+
+    function start() {
+        namngeMeny();
+        doljIkonlankar(document);
+        flyttaCookieruta();
+        kopplaFilterfalt();
+        markChatt();
+        // Cookierutan skapas av temats skript efter sidladdningen.
+        new MutationObserver(function (andringar) {
+            for (var i = 0; i < andringar.length; i++) {
+                if (andringar[i].addedNodes.length) { flyttaCookieruta(); return; }
+            }
+        }).observe(document.body, { childList: true });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();

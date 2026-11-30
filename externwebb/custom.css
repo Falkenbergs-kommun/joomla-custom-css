@@ -970,13 +970,16 @@ a[href^="mailto:"] {
    Det syns inte (WCAG 2.4.7, 1.4.11). Fälten får webbplatsens fokusfärg som heldragen kontur.
    Ärende WEB-26110281. */
 .uk-search-input:focus-visible,
+.uk-input:focus-visible,
+.uk-select:focus-visible,
+.uk-textarea:focus-visible,
 .uk-radio:focus-visible,
 .uk-checkbox:focus-visible {
     outline: 3px solid #1F1F1F !important; /* !important: temats outline:0 på samma fält */
     outline-offset: 2px;
 }
 /* På mörk yta (sidhuvudets mobilpanel, mörka sektioner) är konturen vit, som temats övriga fokus. */
-:is(.uk-light, .uk-offcanvas-bar, .uk-section-primary, .uk-section-secondary, .uk-tile-primary, .uk-tile-secondary, .uk-card-primary, .uk-card-secondary, .uk-overlay-primary) :is(.uk-search-input, .uk-radio, .uk-checkbox):focus-visible {
+:is(.uk-light, .uk-offcanvas-bar, .uk-section-primary, .uk-section-secondary, .uk-tile-primary, .uk-tile-secondary, .uk-card-primary, .uk-card-secondary, .uk-overlay-primary) :is(.uk-search-input, .uk-input, .uk-select, .uk-textarea, .uk-radio, .uk-checkbox):focus-visible {
     outline-color: #fff !important; /* !important: regeln ovan */
 }
 
@@ -1088,4 +1091,66 @@ html:has(.tm-consent) {
 body .formError,
 body .formRed {
     color: #AB0D1F;
+}
+
+/* === TILLGÄNGLIGHET: FORMULÄRFÄLTENS KANT OCH PLATSHÅLLARE ===
+   Fältens kant var #cce4ff (1,30:1 mot vitt) och sökfälten hade ingen synlig kant alls, så det gick knappt
+   att se var ett fält börjar och slutar (WCAG 1.4.11). Kanten blir gråblå, 4,3:1 mot vitt. Bredden är
+   oförändrad, så inget flyttar sig. Vid fokus gäller temats mörkblå kant och fokusramen ovan.
+   Samma selektorer som temat; fält på mörk yta har egna regler där. Ärende WEB-26110245.
+   Platshållartexten var #757575, 4,16:1 mot sökfältets bakgrund i sidhuvudet (WCAG 1.4.3); den blir
+   #6B6B6B, 4,8:1. Ärende WEB-26110251. */
+.form-control:where(input),
+.form-control:where(textarea),
+.form-select:not([multiple])[size='1'],
+.form-select:where(select):not([multiple]):not([size]),
+.uk-input,
+.uk-textarea,
+.uk-select:not([multiple]):not([size]),
+.uk-search-default .uk-search-input {
+    border-color: #6B7A8F;
+}
+.form-control:where(input)::placeholder,
+.form-control:where(textarea)::placeholder,
+.uk-input::placeholder,
+.uk-textarea::placeholder,
+.uk-search-input::placeholder {
+    color: #6B6B6B;
+}
+
+/* === TILLGÄNGLIGHET: MENYNS STÄNGKNAPP ===
+   Stängknappen i menypanelen var bara ett kryss. Den får ordet Stäng framför krysset. Knappens namn för
+   skärmläsare (aria-label) är redan Stäng. Ärende WEB-26110240. */
+:is(#tm-dialog, #tm-dialog-mobile) .uk-offcanvas-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+:is(#tm-dialog, #tm-dialog-mobile) .uk-offcanvas-close::before {
+    content: "Stäng";
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* === TILLGÄNGLIGHET: HÖGKONTRASTLÄGE ===
+   I Windows högkontrastläge (forced colors) byter webbläsaren alla färger mot systemets. Menyns plus- och
+   minusknappar ritas med en mask över en vit bakgrund och försvann helt, och logotypens mörka text stod
+   mot svart. Ikonerna får systemets textfärg och logotypen en ljus platta. Ärende WEB-26110242. */
+@media (forced-colors: active) {
+    /* Dubblat id: modulen skriver sina regler med ett eget id och !important, senare i sidan än custom.css. */
+    #tm-dialog#tm-dialog .jp_menu_icon,
+    #tm-dialog-mobile#tm-dialog-mobile .jp_menu_icon {
+        forced-color-adjust: none;
+        background-color: ButtonText !important;
+    }
+    .jp_menu_icon_span {
+        border: 1px solid ButtonText;
+    }
+    .uk-logo {
+        forced-color-adjust: none;
+        background-color: #fff;
+        padding: 4px 8px;
+        margin: -4px -8px;
+    }
 }
