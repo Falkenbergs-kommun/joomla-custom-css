@@ -497,9 +497,14 @@ a.doclink span:last-of-type::before {
   line-height: 1.3;     /* Svensk: bättre läsbarhet (valfritt) */
 }
 
-/* Avstava rubriker — svenska regler, endast på smal portrait-skärm */
-@media (max-width: 767px) and (orientation: portrait) {
-  h1 {
+/* Avstava rubriker — svenska regler, på smal skärm. Gällde bara h1 i stående läge; vid förstorad text
+   klipptes h2–h4, kortrubriker och dragspelsrubriker i högerkanten (WCAG 1.4.4/1.4.10).
+   Ärende WEB-26110249. */
+@media (max-width: 767px) {
+  h1, h2, h3, h4,
+  .uk-h1, .uk-h2, .uk-h3, .uk-h4,
+  .el-title,
+  .uk-accordion-title {
     text-wrap: balance;
     -webkit-hyphens: auto;
     hyphens: auto;
@@ -967,7 +972,7 @@ a[href^="mailto:"] {
 .uk-search-input:focus-visible,
 .uk-radio:focus-visible,
 .uk-checkbox:focus-visible {
-    outline: 2px solid #1F1F1F !important; /* !important: temats outline:0 på samma fält */
+    outline: 3px solid #1F1F1F !important; /* !important: temats outline:0 på samma fält */
     outline-offset: 2px;
 }
 /* På mörk yta (sidhuvudets mobilpanel, mörka sektioner) är konturen vit, som temats övriga fokus. */
@@ -989,4 +994,98 @@ a[href^="mailto:"] {
 #tm-main:focus,
 #tm-main:focus-visible {
     outline: none;
+}
+
+/* === TILLGÄNGLIGHET: FOKUSRAM ===
+   Temat ritar fokus som en prickad linje på 2 px tätt mot elementet (theme.12.css:
+   :focus-visible { outline: 2px dotted #1F1F1F }). Den klarar kontrastkravet men är svår att se.
+   Heldragen, 3 px och 2 px luft, som på temasidorna. Färgen är temats: mörk på ljus yta, vit på mörk.
+   Ärende WEB-26110227. */
+:focus-visible {
+    outline-style: solid;
+    outline-width: 3px;
+    outline-offset: 2px;
+}
+
+/* === TILLGÄNGLIGHET: BILDSPELETS PRICKAR ===
+   Strecken under bildspel är 34 x 5 px. Klickytan blir 34 x 24 px (WCAG 2.5.8) utan att strecket
+   ändras: höjden tas ut som padding och bakgrunden ritas bara i innehållsrutan. Den negativa
+   marginalen gör att raden tar samma plats som förut. Inaktiva streck var #eaf0fb, 1,14:1 mot vitt,
+   och syntes knappt (WCAG 1.4.11); de blir grå 3,4:1 och det aktiva Kommunblå.
+   Mörka ytor (.uk-light m.fl.) har egna, mer specifika regler i temat och påverkas inte.
+   Ärende WEB-26110222. */
+.uk-dotnav:not(.uk-dotnav-vertical) > * > * {
+    height: 24px;
+    padding: 9.5px 0;
+    margin: -9.5px 0;
+    background-clip: content-box;
+    background-color: #8C8C8C;
+}
+.uk-dotnav:not(.uk-dotnav-vertical) > .uk-active > * {
+    background-color: #1F4E99;
+}
+
+/* === TILLGÄNGLIGHET: TABELLINJER ===
+   Radlinjerna (#e8e8e8, 1,23:1 mot vitt) och zebraränderna (#f6f9fc, 1,05:1) syns knappt, så det är
+   svårt att följa en rad. Linjen blir grå 3,4:1 och ränderna webbplatsens ljusblå. Samma selektorer som
+   temat; mörka ytor har egna regler där. Ärende WEB-26110218. */
+.uk-table-divider > :first-child > tr:not(:first-child),
+.uk-table-divider > :not(:first-child) > tr,
+.uk-table-divider > tr:not(:first-child) {
+    border-top-color: #8C8C8C;
+}
+.uk-table-striped tbody tr:nth-of-type(odd),
+.uk-table-striped > tr:nth-of-type(odd) {
+    background: #EAF0FB;
+}
+
+/* === TILLGÄNGLIGHET: SIDHUVUDETS KNAPPAR VID FÖRSTORAD TEXT ===
+   Etiketterna Sök, Webbplatser och Meny hänger under ikonerna (position: absolute i modulen) och
+   knapparna hade fasta mått i px. När besökaren förstorar bara texten växte etiketterna in i varandra.
+   Måtten anges i rem, så att avståndet växer med texten: 2.3rem = 46 px, 2rem = 40 px och
+   1.25rem = 25 px vid 20 px grundstorlek, alltså oförändrat i normalläget. Ärende WEB-26110241. */
+.tm-header .uk-navbar-nav:has(> li > a > .falkmenu-title) {
+    gap: 2rem;
+}
+.tm-header .uk-navbar-nav > li > a:has(> .falkmenu-title) {
+    min-width: 2.3rem;
+    box-sizing: border-box;
+}
+.tm-header .uk-navbar-nav > li[style*="padding"]:has(> a > .falkmenu-title) {
+    padding: 0 1.25rem !important; /* !important: modulens inline-stil padding: 0 25px */
+}
+
+/* === TILLGÄNGLIGHET: SÖKFÄLT MED KNAPP TILL HÖGER ===
+   Sökknappen är 100 px bred och ligger över fältets högra del, men fältet hade bara 25 px
+   högermarginal, eftersom fältet ligger i en egen ruta (.awesomplete) som temats regel för
+   .uk-search-icon-flip inte når. Lång eller förstorad text hamnade under knappen. Ärende WEB-26110249. */
+.uk-search .uk-search-icon-flip ~ .awesomplete .uk-search-input {
+    padding-right: 105px;
+}
+
+/* === TILLGÄNGLIGHET: FASTA RUTOR SKA INTE SKYMMA FOKUS ===
+   Chattknappen (56 px hög, nere till höger) och cookierutan ligger fast över innehållet och kunde
+   helt täcka en länk som fick fokus (WCAG 2.4.11). scroll-padding gör att webbläsaren rullar det
+   fokuserade elementet fritt från dem (teknik C43). Cookierutan är 296 px hög på bred skärm och
+   445 px på smal; värdet gäller bara medan rutan finns i sidan. Ärende WEB-26110252. */
+html {
+    scroll-padding-bottom: 72px;
+}
+html:has(.tm-consent) {
+    scroll-padding-bottom: 320px;
+}
+@media (max-width: 639px) {
+    html:has(.tm-consent) {
+        scroll-padding-bottom: 470px;
+    }
+}
+
+/* === TILLGÄNGLIGHET: FELMEDDELANDEN I FORMULÄR ===
+   RSForm skriver fältfel i #cf4d4d (4,36:1 mot vitt) och sammanfattningen i ren röd (4,0:1). På smal
+   skärm är texten 18 px och räknas inte som stor, så kontrasten räcker inte (WCAG 1.4.3). Samma röda
+   som temat ger fältets ram (.uk-form-danger), 7,5:1. body i selektorn: RSForms front.min.css laddas
+   efter custom.css. Ärende WEB-26110214. */
+body .formError,
+body .formRed {
+    color: #AB0D1F;
 }
