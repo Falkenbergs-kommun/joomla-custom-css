@@ -1190,3 +1190,24 @@ footer .uk-list a {
 body .jp-shadow {
     text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 0 5px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .75), 2px 2px 6px #222;
 }
+
+/* === TILLGÄNGLIGHET: PDF-LÄNKAR MÄRKS UT ===
+   Länkar till PDF-filer får "(PDF)" efter länktexten, så att det syns och hörs att länken öppnar ett dokument
+   (WCAG 2.4.4, Useits rekommendation). Texten läggs dit här i stället för i varje länktext: sidorna har omkring
+   2 500 PDF-länkar, de flesta i dokumentlistor som skrivs av moduler. Hårt mellanslag håller ihop "(PDF)" med
+   sista ordet. Undantag: dokumentlistorna från mod_fbg_evolution01, som redan har en PDF-ikon och en kolumn
+   med ".pdf" på samma rad (omkring 2 200 av länkarna), dokumentlänkar som skriver ut filtypen (.doclink) och
+   länkar vars text redan innehåller "pdf" (custom.js sätter data-pdf-i-text på dem). Reglerna nollställer extern-ikonens mått, eftersom
+   en extern PDF-länk i temasidorna annars skulle få båda på samma ::after. Ärende WEB-26110292. */
+main a[href$=".pdf" i]:not(.doclink):not([aria-hidden]):not([data-pdf-i-text]):not(li:has(> [uk-grid] > .uk-float-right) a)::after,
+main a[href*=".pdf?" i]:not(.doclink):not([aria-hidden]):not([data-pdf-i-text]):not(li:has(> [uk-grid] > .uk-float-right) a)::after {
+    content: "\00a0(PDF)";
+    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+}

@@ -444,3 +444,26 @@
         start();
     }
 })();
+
+/* PDF-länkar: custom.css lägger "(PDF)" efter länktexten (WEB-26110292). Länkar vars text redan säger pdf, eller
+   som saknar text (bildlänkar), märks här så att CSS-regeln hoppar över dem. */
+(function () {
+    'use strict';
+
+    var URVAL = 'main a[href$=".pdf" i], main a[href*=".pdf?" i]';
+
+    function mark(lank) {
+        var text = lank.textContent.replace(/\s+/g, '');
+        if (text === '' || /pdf/i.test(text)) { lank.setAttribute('data-pdf-i-text', ''); }
+    }
+
+    function start() {
+        Array.prototype.forEach.call(document.querySelectorAll(URVAL), mark);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();
