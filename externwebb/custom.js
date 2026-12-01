@@ -467,3 +467,22 @@
         start();
     }
 })();
+
+/* Tabeller: rubrikceller i tabellhuvudet (thead) som saknar scope får scope="col" (WEB-26110224). Artiklarnas egna
+   tabeller och ledamotstabellen har attributet i källan; det här fångar YOOthemes tabellelement, som skrivs av temat,
+   och tabeller som redaktörer lägger till senare. */
+(function () {
+    'use strict';
+
+    function start() {
+        Array.prototype.forEach.call(document.querySelectorAll('main thead th:not([scope])'), function (th) {
+            th.setAttribute('scope', 'col');
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();
