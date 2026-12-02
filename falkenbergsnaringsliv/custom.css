@@ -83,3 +83,15 @@
 .hd-timeline-align-left\@xl>div>.el-timeline-icon{left:calc(100% - (20px + calc(.3 * 20px) + 4px) * 2)}
 .hd-timeline-align-left-alternate\@xl>div>.el-timeline-icon,.hd-timeline-align-right-alternate\@xl>div>.el-timeline-icon{left:calc(50% - 20px - 4px - calc(.3 * 20px))}
 }
+
+/* Mer luft efter siffran i numrerade listor (WEB-26110206). Siffran ritas utanför
+   listpunktens ruta och slutar där rutan börjar, så "1." hamnar tätt intill texten
+   medan punkten i en punktlista får naturligt mellanrum. Negativ marginal flyttar
+   rutan och siffran 0.4em utåt, lika stor padding ställer tillbaka texten på samma
+   plats som förut och som i punktlistor. Regeln känner inte till listans indrag,
+   så värdet i anpassaren (Base > List, 30px) fortsätter att gälla. Samma regel på
+   alla webbplatserna. */
+#tm-main ol:is(:not([class]), .normal):not(nav *) > li {
+    margin-left: -0.4em;
+    padding-left: 0.4em;
+}

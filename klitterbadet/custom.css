@@ -45,3 +45,15 @@ box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); / Lägg till en skugga för att förb
   font-size: 1em;
   padding: 4px 12px;
 }
+
+/* Mer luft efter siffran i numrerade listor (WEB-26110206). Siffran ritas utanför
+   listpunktens ruta och slutar där rutan börjar, så "1." hamnar tätt intill texten
+   medan punkten i en punktlista får naturligt mellanrum. Negativ marginal flyttar
+   rutan och siffran 0.4em utåt, lika stor padding ställer tillbaka texten på samma
+   plats som förut och som i punktlistor. Regeln känner inte till listans indrag,
+   så värdet i anpassaren (Base > List, 30px) fortsätter att gälla. Samma regel på
+   alla webbplatserna. */
+#tm-main ol:is(:not([class]), .normal):not(nav *) > li {
+    margin-left: -0.4em;
+    padding-left: 0.4em;
+}

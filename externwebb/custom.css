@@ -433,18 +433,16 @@ a:hover .falkmenu-title {
     color: #000;
 }
 
-/* Mer luft efter siffran i numrerade listor. Markören ligger utanför (outside) och
-   slutar där punktens innehåll börjar, så "1." hamnar tätt intill texten medan
-   punkten i en ul får naturligt mellanrum. Lösning: flytta 0.4em av listans
-   indrag (temat: ol, ul { padding-left: 30px }) in i li. Texten står då kvar på
-   exakt samma x som i en punktlista (verifierat: 345,5px i båda), och siffran
-   skjuts 0.4em utåt. Fungerar i alla webbläsare, till skillnad från
-   `::marker { content }` som Safari före 17.4 ignorerar. */
-#tm-main ol:is(:not([class]), .normal, .bulletList, [class*="BulletListStyle"]):not(nav *):not(#cludo-search-results *):not(.contactInfoList__items):not(.contactInfoList__pages):not(.blueIconBox__items) {
-    padding-left: calc(30px - 0.4em);
-}
-
+/* Mer luft efter siffran i numrerade listor. Siffran ritas utanför listpunktens ruta
+   och slutar där rutan börjar, så "1." hamnar tätt intill texten medan punkten i en
+   punktlista får naturligt mellanrum. Negativ marginal flyttar rutan och siffran
+   0.4em utåt, lika stor padding ställer tillbaka texten på samma plats som förut och
+   som i punktlistor. Regeln känner inte till listans indrag, så värdet i anpassaren
+   (Base > List, 30px) fortsätter att gälla; tidigare stod 30px inskrivet här.
+   Samma princip på alla webbplatserna (WEB-26110206). Fungerar i alla webbläsare,
+   till skillnad från `::marker { content }` som Safari före 17.4 ignorerar. */
 #tm-main ol:is(:not([class]), .normal, .bulletList, [class*="BulletListStyle"]):not(nav *):not(#cludo-search-results *):not(.contactInfoList__items):not(.contactInfoList__pages):not(.blueIconBox__items) > li {
+    margin-left: -0.4em;
     padding-left: 0.4em;
 }
 

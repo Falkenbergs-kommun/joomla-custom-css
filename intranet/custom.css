@@ -1311,3 +1311,15 @@ a.footermeny:before {
 .fbg-toc #jp_automatic_toc .jp-toc-icon {
 	display: none !important;
 }
+
+/* Mer luft efter siffran i numrerade listor (WEB-26110206). Siffran ritas utanför
+   listpunktens ruta och slutar där rutan börjar, så "1." hamnar tätt intill texten
+   medan punkten i en punktlista får naturligt mellanrum. Negativ marginal flyttar
+   rutan och siffran 0.4em utåt, lika stor padding ställer tillbaka texten på samma
+   plats som förut och som i punktlistor. Regeln känner inte till listans indrag,
+   så värdet i anpassaren (Base > List, 30px) fortsätter att gälla. Samma regel på
+   alla webbplatserna. */
+#tm-main ol:is(:not([class]), .normal):not(nav *) > li {
+    margin-left: -0.4em;
+    padding-left: 0.4em;
+}
