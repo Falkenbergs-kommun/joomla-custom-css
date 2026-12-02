@@ -1013,6 +1013,13 @@ a[href^="mailto:"] {
     outline-width: 3px;
     outline-offset: 2px;
 }
+/* Listelementets radlänk (a.uk-link-toggle runt ikon och text) är inline men innehåller ett
+   blockelement, och då ritas ingen kontur alls: fokus syntes inte i den ljusblå länklistan på
+   kategorisidorna (WCAG 2.4.7). Som block får länken ramen runt hela raden; radhöjden ändras inte.
+   Ärende APP-26120022. */
+.uk-list > .el-item > a.uk-link-toggle {
+    display: block;
+}
 
 /* === TILLGÄNGLIGHET: BILDSPELETS PRICKAR ===
    Strecken under bildspel är 34 x 5 px. Klickytan blir 34 x 24 px (WCAG 2.5.8) utan att strecket
