@@ -486,3 +486,27 @@
         start();
     }
 })();
+
+/* Formulär (RSForm): obligatoriska fält märks bara med en asterisk i ledtexten (WEB-26110239). Här läggs en rad överst
+   i formuläret som förklarar tecknet. Raden skrivs bara när formuläret har minst ett obligatoriskt fält. Den ligger
+   här och inte i formulärens layout, eftersom layouten skapas om varje gång formuläret sparas i administrationen. */
+(function () {
+    'use strict';
+
+    function start() {
+        Array.prototype.forEach.call(document.querySelectorAll('form .formContainer'), function (yta) {
+            var form = yta.closest('form');
+            if (!form.querySelector('.formRequired') || form.querySelector('.fbg-obligatoriskt')) { return; }
+            var rad = document.createElement('p');
+            rad.className = 'fbg-obligatoriskt';
+            rad.textContent = 'Fält markerade med * måste fyllas i.';
+            yta.parentNode.insertBefore(rad, yta);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();
