@@ -1216,8 +1216,3 @@ main a[href*=".pdf?" i]:not(.doclink):not([aria-hidden]):not([data-pdf-i-text]):
     -webkit-mask: none;
     mask: none;
 }
-
-/* KURSIV TEXT: temat färgar kursiv text (em) röd; den ska ha samma färg som texten runt om (WEB-26110201). */
-em {
-    color: inherit;
-}

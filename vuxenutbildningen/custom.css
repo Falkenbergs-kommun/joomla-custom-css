@@ -58,8 +58,3 @@ color: #FFF;
     margin-left: -0.4em;
     padding-left: 0.4em;
 }
-
-/* KURSIV TEXT: temat färgar kursiv text (em) röd; den ska ha samma färg som texten runt om (WEB-26110201). */
-em {
-    color: inherit;
-}
