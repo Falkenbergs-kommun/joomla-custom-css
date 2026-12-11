@@ -1076,6 +1076,11 @@ a[href^="mailto:"] {
 .uk-search .uk-search-icon-flip ~ .awesomplete .uk-search-input {
     padding-right: 105px;
 }
+/* Söksidans fält (artikel 7660) har en egen regel i elementets css, #page\#1 #cludo-search-form-secondary input
+   { padding: 15px }, som vann över regeln ovan. Två id krävs för att gå före den (WEB-26110238). */
+#tm-main #cludo-search-form-secondary .uk-search-icon-flip ~ .awesomplete .uk-search-input {
+    padding-right: 105px;
+}
 
 /* === TILLGÄNGLIGHET: FASTA RUTOR SKA INTE SKYMMA FOKUS ===
    Chattknappen (56 px hög, nere till höger) och cookierutan ligger fast över innehållet och kunde
