@@ -1111,6 +1111,27 @@ body .formError,
 body .formRed {
     color: #AB0D1F;
 }
+/* Varningstriangel före felets text, så att felet inte bara känns igen på färgen (WCAG 1.4.1, förbättring).
+   Ritad med mask och currentColor: följer textens färg och storlek och läses inte upp av skärmläsare.
+   .formError finns bara på fält som har fel (annars heter klassen formNoError). */
+body .formError::before,
+body .formRed::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.35em;
+    vertical-align: -0.15em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+    body .formError::before,
+    body .formRed::before {
+        background-color: CanvasText;
+    }
+}
 
 /* === TILLGÄNGLIGHET: FORMULÄRFÄLTENS KANT OCH PLATSHÅLLARE ===
    Fältens kant var #cce4ff (1,30:1 mot vitt) och sökfälten hade ingen synlig kant alls, så det gick knappt
