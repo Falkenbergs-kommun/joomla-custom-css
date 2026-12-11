@@ -59,6 +59,23 @@ a:focus-visible, button:focus-visible {
 	outline-offset: -2px;
 }
 
+/* Mobilhuvudet är mörkt (#3e3f5b): logotyplänken, toppradens knappar och menyknappen fick den
+   allmänna prickade ramen i #333, som inte syns där. Ramen ligger innanför ytan, eftersom
+   logotypen och menyknappen går ända upp till skärmkanten och knapparna står kant i kant. */
+.tm-header-mobile .uk-logo:focus-visible,
+.tm-header-mobile .uk-navbar-toggle:focus-visible,
+.tm-header-mobile .fbg-topp__btn:focus-visible {
+	outline: 2px solid #fff !important;
+	outline-offset: -2px;
+}
+
+/* Sökfältet i toppraden (mod_fbg_toppmeny) har outline: none och visade fokus bara med en
+   mörkare kant och en svag rosa skugga (1,7:1 mot vitt). Fältet får en heldragen ram. */
+.fbg-topp__input:focus-visible {
+	outline: 2px solid #333 !important;
+	outline-offset: 2px;
+}
+
 .ui-accordion-header-active:focus-visible {
 	border-bottom: 2px dotted #333 !important;
 }
