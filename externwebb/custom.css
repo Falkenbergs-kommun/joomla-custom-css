@@ -1237,3 +1237,12 @@ main a[href*=".pdf?" i]:not(.doclink):not([aria-hidden]):not([data-pdf-i-text]):
     -webkit-mask: none;
     mask: none;
 }
+
+/* === TILLGÄNGLIGHET: FOKUSRAM PÅ MENYNS PLUS- OCH MINUSKNAPP ===
+   Knappen i den utfällda menyn (mod_jp_yootheme_menu) ritas med en mask, och masken klipper även
+   bort fokusramen på samma element, så knappen fick fokus utan att det syntes (WCAG 2.4.7).
+   Ramen läggs på den omgivande rutan. Ärende WEB-26110167. */
+.uk-offcanvas-bar .jp_menu_icon_span:has(.jp_menu_icon:focus-visible) {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
