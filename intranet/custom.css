@@ -58,12 +58,16 @@ a:focus-visible, button:focus-visible {
 #tm-sidebar .uk-nav a[role="button"]:focus-visible {
 	outline-offset: -2px;
 }
-/* Plus- och minusknappen i sidomenyn och mobilmenyn (span med role="button" i mod_jp_yootheme_menu). Ikonen
+/* Plus- och minusknappen i sidomenyn och mobilmenyn (button i mod_jp_yootheme_menu 1.1.1). Ikonen
    ritas med en mask, som också klipper bort en ram på samma element. Ramen läggs därför på
    den omgivande rutan. */
 .jp_menu_icon_span:has(.jp_menu_icon:focus-visible) {
 	outline: 2px solid #fff;
 	outline-offset: -2px;
+}
+/* Sedan 1.1.1 är knappen ett button-element, som inte ärver handpekaren från rutan omkring. */
+button.jp_menu_icon {
+	cursor: pointer;
 }
 
 /* Mobilhuvudet är mörkt (#3e3f5b): logotyplänken, toppradens knappar och menyknappen fick den
