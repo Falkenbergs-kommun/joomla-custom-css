@@ -696,7 +696,7 @@ a[href^="mailto:"] {
 }
 .tema-box.tema-bla     { --tema-farg: #1F4E99; --tema-ljus: #EAF0FB; }
 .tema-box.tema-rod     { --tema-farg: #AB0D1F; --tema-ljus: #FBEDEE; }
-.tema-box.tema-havsvik { --tema-farg: #0F8C9D; --tema-ljus: #E7F4F5; }
+.tema-box.tema-havsvik { --tema-farg: #0B7685; --tema-ljus: #E7F4F5; }
 .tema-box.tema-gron    { --tema-farg: #146647; --tema-ljus: #E8F2EE; }
 .tema-box.tema-stal    { --tema-farg: #3D405B; --tema-ljus: #EFEFF3; }
 .tema-box.tema-fylld   { background: var(--tema-ljus); }
