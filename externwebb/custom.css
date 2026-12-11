@@ -1246,3 +1246,19 @@ main a[href*=".pdf?" i]:not(.doclink):not([aria-hidden]):not([data-pdf-i-text]):
     outline: 3px solid #fff;
     outline-offset: 2px;
 }
+
+/* TILLGÄNGLIGHET: SYNLIG TEXT PÅ SÖKKNAPPEN (WEB-26110238)
+   Sökknappen i sökfälten var bara ett förstoringsglas. Den får den synliga texten "Sök" före ikonen.
+   Knappens namn för skärmläsare är som förut aria-label "Sök". Gäller bara knappar, inte dokumentsökens ikon (span). */
+.uk-search button.uk-search-icon-flip {
+	color: #595959;
+	width: 100px; /* samma bredd som förut, så att sökfältets högermarginal (105px) fortfarande stämmer */
+	padding: 0;
+	justify-content: center;
+}
+.uk-search button.uk-search-icon-flip::before {
+	content: "Sök";
+	margin-right: 8px;
+	font-size: 18px;
+	line-height: 1;
+}
