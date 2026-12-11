@@ -39,6 +39,26 @@ a:focus-visible, button:focus-visible {
 	outline: 2px dotted #333 !important;
 }
 
+
+/* Fokusram på mörka ytor (WEB-26110166, WEB-26110167). Den allmänna ramen ovan är prickad
+   i #333 och syns bara mot ljus bakgrund: mot menyradens och sidomenyns mörka bakgrund var
+   kontrasten 1,1-1,2:1. Här blir ramen vit och heldragen. Menyradens vita rullgardiner
+   (Redaktör) undantas och behåller den mörka ramen. */
+.tm-header .uk-navbar-container a:focus-visible:not(.uk-drop *),
+.tm-header .uk-navbar-container button:focus-visible:not(.uk-drop *),
+#tm-sidebar .uk-nav a:focus-visible,
+.tm-footer a:focus-visible {
+	outline: 2px solid #fff !important;
+	outline-offset: 2px;
+}
+.tm-header .uk-navbar-nav > li > a:focus-visible {
+	outline-offset: -5px;
+}
+/* Sidomenyns rubrikrader går kant i kant med menyn: där läggs ramen innanför raden. */
+#tm-sidebar .uk-nav a[role="button"]:focus-visible {
+	outline-offset: -2px;
+}
+
 .ui-accordion-header-active:focus-visible {
 	border-bottom: 2px dotted #333 !important;
 }
