@@ -674,7 +674,10 @@ a[href^="mailto:"] {
    - .tema-hopp      knappraden "Vad vill du hitta på sidan?" (ankarlänkar, färg per mål i ordning).
    - .tema-knappar   knappar i en ruta: hela bredden på mobil, lika breda på rad från 960 px (-3 = tre per rad).
                      .tema-fyllda bredvid ger fyllda knappar i Mörk marin med vit text (som .cta2024).
-   - .tema-lanklista länklista med pil före länken; externa länkar får ikon efter (kravspec 22).
+   - .tema-lanklista länklista; externa länkar får ikon efter (kravspec 22). Ingen pil före länken, samma överallt
+                     (feedback 2026-12-15).
+   - .tema-rubrik    panel med ikonen bredvid rubriken i stället för ovanför.
+   - .tema-hero, .tema-hero-mobil  låg sidhuvudbild och tät rubrikdel, så att sidans första delar syns utan rullning.
    - .tema-yta   färgyta på en kolumn (Kolumn > Avancerat > Klass), se FÄRGYTOR nedan. Ersätter rutor i rutor
                  (inspel från kommunikation 2026-11-23, som Campus Falkenberg): 50/50 eller hel bredd.
    - .tema-del   Sublayout som håller ihop en dels ikon, rubrik, text och plusboxar (ingen egen stil).
@@ -771,10 +774,19 @@ a[href^="mailto:"] {
     /* Knapprad utan fast antal per rad: bredden utgår från texten och resten av raden delas lika, så att en lång
        knapptext (Ändra inkomstuppgifter) får plats på en rad i stället för att brytas. Hoppraden har lika breda. */
     .tema-sida .tema-knappar:not(.tema-knappar-3) .uk-grid > * { flex: 1 1 auto; }
-    .tema-sida .tema-knappar-3 .uk-grid > * { flex: 0 0 33.333%; }
+    .tema-sida .tema-knappar-3 .uk-grid > * { flex: 0 0 33.333%; } /* linjerar med en rad i tre kolumner när knapparnas kolumnavstånd är standard */
     /* Hoppraden på rad: mer luft mellan knapparna (24 px i stället för uk-grid-smalls 15 px). */
     .tema-sida .tema-hopp .uk-grid { margin-left: -24px; }
     .tema-sida .tema-hopp .uk-grid > * { padding-left: 24px; }
+}
+/* Hoppraden på mobil: två per rad och tätare, så att sidans första del syns utan rullning (feedback 2026-12-15). */
+@media (max-width: 639px) {
+    .tema-sida .tema-hopp .uk-grid { margin-left: -8px; }
+    .tema-sida .tema-hopp .uk-grid > * { width: 50%; padding-left: 8px; }
+    .tema-sida .tema-hopp .uk-grid > .uk-grid-margin { margin-top: 8px; }
+    .tema-sida .tema-hopp .uk-grid > *,
+    .tema-sida .tema-hopp .uk-button { align-self: stretch; }
+    .tema-sida .tema-hopp .uk-button { height: 100%; padding: 4px 10px; gap: 6px; font-size: 16px; line-height: 1.2; }
 }
 /* Hoppraden är lika bred som färgytorna under (spalten + 48 px på var sida, se --yta-ut i FÄRGYTOR) när
    skärmen rymmer det: spalt 1200 + 2 × 48 + rullningslist. Smalare än så står knapparna kvar i spalten,
@@ -783,37 +795,26 @@ a[href^="mailto:"] {
     .tema-sida .tema-hopp { margin-left: -48px; margin-right: -48px; }
 }
 
-/* --- Länklistor (kravspec 21, 22, 26): pilen är en del av länken, minst 24 px hög klickyta, luft mellan länkarna. --- */
+/* --- Länklistor (kravspec 21, 22, 26): ingen pil. Hela radens höjd (minst 44 px) är klickyta: luften mellan
+       länkarna ligger som padding i länken i stället för som marginal mellan punkterna. --- */
 .tema-lanklista ul {
     list-style: none;
     padding-left: 0;
     margin-left: 0;
 }
-.tema-lanklista ul > li + li { margin-top: 0.6em !important; } /* !important: body-textlistornas li + li-regel ovan */
+.tema-lanklista ul > li + li { margin-top: 0 !important; } /* !important: body-textlistornas li + li-regel ovan */
 .tema-lanklista ul > li > a {
     position: relative;
     display: inline-block;
-    padding-left: 26px;
-    min-height: 24px;
+    padding: 8px 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    line-height: 1.4;
     color: #1F4E99;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 .tema-lanklista ul > li > a:hover { text-decoration-thickness: 2px; }
-.tema-lanklista ul > li > a::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.3em;
-    width: 18px;
-    height: 18px;
-    background-color: currentColor;
-    -webkit-mask: url("/media/yooessentials/icons/heroicons/outline/arrow-narrow-right.svg") no-repeat 50% 50% / 100%;
-    mask: url("/media/yooessentials/icons/heroicons/outline/arrow-narrow-right.svg") no-repeat 50% 50% / 100%;
-}
-/* Utan pil (.tema-utan-pil bredvid .tema-lanklista, t.ex. Populära sidor): samma lista, luft och extern-ikon. */
-.tema-lanklista.tema-utan-pil ul > li > a { padding-left: 0; }
-.tema-lanklista.tema-utan-pil ul > li > a::before { content: none; }
 
 /* --- Externa länkar (kravspec 22): liten ikon efter länktexten, med text för skärmläsare.
        Evenemangskorten undantas (alla går till källsajterna och har egen layout). --- */
@@ -855,8 +856,20 @@ a[href^="mailto:"] {
 .tema-sida .uk-accordion-title::before { background-color: var(--tema-farg) !important; } /* !important: plusboxens svarta ikon ovan */
 .tema-sida .uk-accordion-content .uk-button { margin-top: 4px; }
 
-/* --- Hero (som hållbar omställning): textrutan med rundade hörn och tydlig ingress. --- */
-.tema-sida .tema-hero-kort { border-radius: 8px; }
+/* --- Hero (som hållbar omställning): textrutan med rundade hörn och tydlig ingress. Låg, så att rubrikerna i
+       sidans första färgytor syns utan rullning på en vanlig skärm (feedback 2026-12-15). --- */
+.tema-sida .tema-hero-kort { border-radius: 8px; padding-top: 28px; padding-bottom: 28px; }
+@media (max-width: 959px) {
+    .tema-hero > .uk-section { padding: 32px 0; } /* bara bilden, texten ligger i .tema-hero-mobil under */
+    .tema-hero-mobil.uk-section { padding: 16px 0; }
+    .tema-hero-mobil h1 { font-size: 28px; line-height: 1.2; }
+    .tema-hero-mobil .uk-text-lead { line-height: 1.4; }
+    .tema-sida h2.tema-hopp { font-size: 22px; line-height: 1.25; }
+    .tema-sida h2.tema-hopp + .tema-hopp { margin-top: 10px !important; } /* !important: uk-margin-top */
+}
+@media (min-width: 640px) and (max-width: 959px) {
+    .tema-hero > .uk-section { padding: 70px 0; }
+}
 /* Som hoppraden: när skärmen rymmer det går kortets kant i linje med färgytorna (48 px utanför spalten) och
    kortets text i linje med rubrikerna i spalten. */
 @media (min-width: 1320px) {
@@ -875,20 +888,22 @@ a[href^="mailto:"] {
     --tema-ljus: #fff;
     background: var(--yta-bg);
     color: var(--yta-text);
-    padding: 32px 24px !important; /* !important: kolumnernas gutter-padding från uk-grid */
+    padding: 24px !important; /* !important: kolumnernas gutter-padding från uk-grid */
     box-sizing: border-box;
     scroll-margin-top: 24px;
 }
 @media (min-width: 960px) {
-    .tema-yta { padding: 48px !important; }
+    .tema-yta { padding: 32px 48px !important; }
 }
 /* Ytans innehåll linjerar med sidans spalt (hoppknapparna ovanför och innehållet nedanför): ytterkanten har
    ingen innerluft, i stället målas färgen lika långt utanför spalten (--yta-ut) med en skugga som clip-path
    begränsar till den vågräta delen. Skuggor ger ingen vågrät rullning, så på smalare skärmar än spalten +
    2 × --yta-ut når färgen bara skärmkanten. I en 50/50-rad gäller det vänster ytas vänsterkant och höger
-   ytas högerkant; staplade (under 960 px) och på hel bredd båda kanterna. */
+   ytas högerkant; staplade (under 960 px) och på hel bredd båda kanterna. Kanterna mot varandra i en 50/50-rad
+   skärs in 20 px var (--yta-mellan), vilket ger samma 40 px vita mellanrum som mellan raderna. */
 .tema-yta {
     --yta-ut: 24px;
+    --yta-mellan: 20px;
     padding-left: 0 !important;  /* !important: som padding ovan */
     padding-right: 0 !important;
     box-shadow: 0 0 0 var(--yta-ut) var(--yta-bg);
@@ -896,8 +911,8 @@ a[href^="mailto:"] {
 }
 @media (min-width: 960px) {
     .tema-yta { --yta-ut: 48px; }
-    .tema-yta[class*="uk-width-1-2@m"]:first-child { padding-right: var(--yta-ut) !important; clip-path: inset(0 0 0 calc(-1 * var(--yta-ut))); }
-    .tema-yta[class*="uk-width-1-2@m"]:last-child  { padding-left: var(--yta-ut) !important; clip-path: inset(0 calc(-1 * var(--yta-ut)) 0 0); }
+    .tema-yta[class*="uk-width-1-2@m"]:first-child { padding-right: calc(var(--yta-ut) + var(--yta-mellan)) !important; clip-path: inset(0 var(--yta-mellan) 0 calc(-1 * var(--yta-ut))); }
+    .tema-yta[class*="uk-width-1-2@m"]:last-child  { padding-left: calc(var(--yta-ut) + var(--yta-mellan)) !important; clip-path: inset(0 calc(-1 * var(--yta-ut)) 0 var(--yta-mellan)); }
 }
 .tema-yta.tema-pion       { --yta-bg: #F4A9AF; }
 .tema-yta.tema-himmelsbla { --yta-bg: #86CEDF; }
@@ -907,6 +922,23 @@ a[href^="mailto:"] {
 /* Varmgrå (ljus, varm neutral): lugn yta för t.ex. Populära sidor. Kommunblå länkar, kanter och ikoner som
    på vit botten (7:1 mot ytan). */
 .tema-yta.tema-varmgra    { --yta-bg: #F2EFEA; --tema-farg: #1F4E99; }
+/* Ikonen bredvid rubriken (.tema-rubrik på panelen), text och knapp under på hela bredden. */
+.tema-rubrik { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; }
+.tema-rubrik > * { grid-column: 1 / -1; }
+.tema-rubrik > .el-image { grid-column: 1; align-self: start; margin-top: 4px; }
+.tema-rubrik > .el-image svg { display: block; }
+.tema-rubrik > .el-image + .el-title { grid-column: 2; margin-top: 0 !important; } /* !important: uk-margin-top */
+.tema-rubrik > .el-content { margin-top: 12px !important; } /* !important: uk-margin-top */
+@media (max-width: 959px) {
+    .tema-rubrik > .el-image svg { width: 30px; height: 30px; }
+}
+/* 32 px i stället för temats h2: "Aktiviteter för barn och familj" får plats på en rad bredvid ikonen i en
+   50/50-yta, så att plusboxarna i ytorna bredvid varandra börjar på samma höjd. */
+@media (min-width: 960px) {
+    .tema-yta .tema-rubrik > h2.el-title { font-size: 32px; }
+}
+/* Avdelare mellan delarna i en yta (YOOthemes Avdelare-element, t.ex. Populära sidor). */
+.tema-yta hr { border-top-color: #A9A297; }
 /* Rubriker och brödtext i ytans textfärg (temat sätter egen färg på rubriker). */
 .tema-yta :is(h1, h2, h3, h4, .uk-h3, .uk-h4, .el-title, .el-content, p, li) { color: var(--yta-text); }
 /* !important: brödtextlistornas länkregel (LISTOR I BRÖDTEXT) har två id i specificiteten
@@ -936,13 +968,13 @@ a[href^="mailto:"] {
 }
 .tema-puff :is(h2, h3, .el-title, p, .el-content) { color: #1F1F1F; }
 /* Puffen är uppbyggd som ett evenemangskort (mod_fbg_evenemang): bilden (.tema-puff-bild) fyller ut upptill
-   och texten (.tema-puff-text) har kortets luft. Den genomskinliga kanten ger samma tunna vita linje runt
-   bilden som korten har (puffens vita bakgrund syns under kanten). Med ikon i panelen sitter den i en cirkel
+   och texten (.tema-puff-text) har kortets luft. Ingen kant: en genomskinlig kant visade puffens vita bakgrund
+   som en tunn linje runt bilden (feedback 2026-12-15, gäller även korten nedan). Med ikon i panelen sitter den i en cirkel
    som överlappar bildens nederkant, med datumbrickans mått; den flyttas med top i stället för marginal,
    eftersom uk-margin-remove-first-child nollar marginalen med !important. */
-.tema-puff { border: 1px solid transparent; }
 .tema-puff-bild img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .tema-puff-text { padding: 20px; }
+.tema-puff-text p > a { display: inline-block; padding: 8px 0; } /* klickyta 44 px */
 .tema-puff-text > .el-image {
     position: relative; top: -48px; margin-bottom: -48px; left: 0;
     display: flex; align-items: center; justify-content: center;
@@ -953,7 +985,7 @@ a[href^="mailto:"] {
 /* Delarna i den vita Förskola och skola-ytan skiljs med luft, inte ramar. */
 .tema-del + .tema-del { margin-top: 40px; }
 /* Evenemangskorten på Ingefära: vita kort; knappar och prickar i Mörk marin. */
-.tema-yta .mod-fbg-evenemang .el-item { border-color: transparent; }
+.tema-yta .mod-fbg-evenemang .el-item { border: 0; }
 .tema-yta .mod-fbg-evenemang .el-item :is(h3, p, .el-meta, .el-title) { color: #1F1F1F; }
 .tema-yta .mod-fbg-evenemang .el-title a { color: #1F1F1F; }
 .tema-yta .fbg-ev-slidenav { border-color: #13153B; }
