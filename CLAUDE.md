@@ -32,6 +32,15 @@ Changes to CSS files here take effect immediately on the corresponding site — 
 
 Additional site directories may be added following the same pattern: `<site-name>/custom.css`
 
+## Fonts: `externwebb/fonts/` (Noto Sans for characters Lato lacks)
+
+The theme's Lato (1.104) only covers Swedish/Western European and Polish. The last block in `externwebb/custom.css` adds
+Noto Sans to the families `Lato` and `Montserrat` for the missing characters only (`unicode-range`: Cyrillic, Arabic,
+Ethiopic, other Latin letters such as ş ğ č ț). No `lang` attribute is needed, and pages without the characters download
+nothing. One `@font-face` per weight the theme uses: browsers only combine faces with identical weight descriptors, so a
+new Lato/Montserrat weight in the customizer needs its own lines. Served through the symlink
+`templates/yootheme_child/fonts` -> `externwebb/fonts` on kommun.falkenberg.se (must exist on app02 before the move).
+
 ## JavaScript: `externwebb/custom.js`
 
 YOOtheme also loads `~theme/js/custom.js` automatically (`packages/theme/src/Listener/LoadThemeHead.php`), the same
