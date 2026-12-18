@@ -1122,19 +1122,20 @@ a[href^="mailto:"] {
 html {
     scroll-padding-bottom: 72px;
 }
-html:has(.tm-consent) {
+html:has(.tm-consent:not([hidden])) {
     scroll-padding-bottom: 320px;
 }
 /* Sidfotens sista länkar ligger längst ned på sidan, och då finns inget kvar att rulla. Sidan får samma
-   höjd i luft under sidfoten medan cookierutan visas, så att även de går att rulla fria från rutan. */
-body:has(> .tm-consent) {
+   höjd i luft under sidfoten medan cookierutan visas, så att även de går att rulla fria från rutan.
+   :not([hidden]): efter valet ligger rutan kvar dold i sidan tills nästa sidladdning. */
+body:has(> .tm-consent:not([hidden])) {
     padding-bottom: 320px;
 }
 @media (max-width: 639px) {
-    html:has(.tm-consent) {
+    html:has(.tm-consent:not([hidden])) {
         scroll-padding-bottom: 470px;
     }
-    body:has(> .tm-consent) {
+    body:has(> .tm-consent:not([hidden])) {
         padding-bottom: 470px;
     }
 }
